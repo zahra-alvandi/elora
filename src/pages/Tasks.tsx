@@ -467,11 +467,13 @@ export default function Tasks() {
 
         {/* Items */}
         {filteredTasks.length > 0 ? (
-          <div className="divide-y divide-border">
+          <div className="grid gap-3">
             {filteredTasks.map((task) => (
               <article
                 key={task.id}
-                className="group flex items-start gap-3 py-5 transition-colors"
+                className={`group flex items-start gap-3 rounded-lg border border-border bg-surface p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-sm sm:gap-4 sm:p-5 ${
+                  task.completed ? "opacity-70" : ""
+                }`}
               >
                 <button
                   onClick={() => toggleTask(task.id)}
@@ -480,7 +482,7 @@ export default function Tasks() {
                       ? "علامت‌گذاری به‌عنوان انجام‌نشده"
                       : "تکمیل وظیفه"
                   }
-                  className="mt-1 shrink-0 text-muted transition-colors hover:text-primary"
+                  className="mt-0.5 shrink-0 rounded-lg text-muted transition-all duration-200 hover:scale-110 hover:text-primary"
                 >
                   {task.completed ? (
                     <CheckCircle2 size={21} className="text-primary" />
@@ -489,9 +491,17 @@ export default function Tasks() {
                   )}
                 </button>
 
-                <div className="min-w-0 flex-1">
+                <div
+                  className={`min-w-0 flex-1 border-r-2 pr-3 sm:pr-4 ${
+                    task.priority === "high"
+                      ? "border-[#B77C64]"
+                      : task.priority === "medium"
+                        ? "border-[#D9CDBB]"
+                        : "border-border"
+                  }`}
+                >
                   <h3
-                    className={`text-sm font-medium ${
+                    className={`text-sm font-medium transition-colors ${
                       task.completed ? "text-muted line-through" : "text-text"
                     }`}
                   >
@@ -499,12 +509,12 @@ export default function Tasks() {
                   </h3>
 
                   {task.description && (
-                    <p className="mt-2 text-xs leading-6 text-muted">
+                    <p className="mt-2 line-clamp-2 text-xs leading-6 text-muted">
                       {task.description}
                     </p>
                   )}
 
-                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
                     <span className="flex items-center gap-1.5 text-[10px] text-muted">
                       <CalendarDays size={13} />
                       {formatDate(task.dueDate)}
@@ -517,18 +527,24 @@ export default function Tasks() {
                     </span>
 
                     {task.dueDate < today && !task.completed && (
-                      <span className="text-[10px] text-[#B77C64]">
+                      <span className="rounded-lg bg-[#B77C64]/10 px-2 py-1 text-[10px] text-[#B77C64]">
                         سررسید گذشته
+                      </span>
+                    )}
+
+                    {task.completed && (
+                      <span className="text-[10px] text-primary">
+                        تکمیل‌شده
                       </span>
                     )}
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
+                <div className="flex shrink-0 items-center gap-0.5 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                   <button
                     onClick={() => openEditForm(task)}
                     aria-label="ویرایش وظیفه"
-                    className="rounded-lg p-2 text-muted hover:bg-background hover:text-primary"
+                    className="rounded-lg p-2 text-muted transition-colors hover:bg-background hover:text-primary"
                   >
                     <Pencil size={15} />
                   </button>
@@ -536,7 +552,7 @@ export default function Tasks() {
                   <button
                     onClick={() => deleteTask(task.id)}
                     aria-label="حذف وظیفه"
-                    className="rounded-lg p-2 text-muted hover:bg-[#B77C64]/10 hover:text-[#B77C64]"
+                    className="rounded-lg p-2 text-muted transition-colors hover:bg-[#B77C64]/10 hover:text-[#B77C64]"
                   >
                     <Trash2 size={15} />
                   </button>
