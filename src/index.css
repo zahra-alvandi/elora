@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+/* ================================
+   Fonts
+================================ */
+
+@font-face {
+  font-family: "Estedad";
+  src: url("/fonts/Estedad-Regular-DccQbGYb.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Estedad";
+  src: url("/fonts/Estedad-Medium-CHxzOmxQ.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Estedad";
+  src: url("/fonts/Estedad-SemiBold-D2GylwhI.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("/fonts/CormorantGaramond-Regular-D8L_y53m.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ================================
+   Tailwind Theme
+================================ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-primary: var(--primary);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+
+  --font-sans: "Estedad", sans-serif;
+  --font-serif: "Cormorant Garamond", serif;
+
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+}
+
+/* ================================
+   Light Theme
+================================ */
+
+:root {
+  color-scheme: light;
+
+  --background: #f5f2ea;
+  --surface: #fffdf8;
+  --primary: #89977c;
+  --text: #292b26;
+  --muted: #77766c;
+  --border: #e5e0d5;
+
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+}
+
+/* ================================
+   Dark Theme
+================================ */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --background: #242620;
+  --surface: #30332c;
+  --primary: #a4b092;
+  --text: #f5f2ea;
+  --muted: #b0b0a4;
+  --border: #44473f;
+}
+
+/* ================================
+   Base Styles
+================================ */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--text);
+  font-family: "Estedad", sans-serif;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--primary);
+  color: white;
+}
+
+/* ================================
+   Shared UI
+================================ */
+
+.progress-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--background);
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 0.5rem;
+  background: var(--primary);
+  transition: width 300ms ease;
+}
+
+.surface {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
