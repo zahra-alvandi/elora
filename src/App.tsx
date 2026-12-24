@@ -5,6 +5,7 @@ import Dashboard from "./pages/Dashboard";
 import Tasks from "./pages/Tasks";
 import Calendar from "./pages/Calendar";
 import Assistant from "./pages/Assistant";
+import Habits from "./pages/Habits";
 
 function Placeholder({ title }: { title: string }) {
   return (
@@ -28,7 +29,7 @@ export default function App() {
           <Route path="/tasks" element={<Tasks />} />
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/assistant" element={<Assistant />} />
-          <Route path="/habits" element={<Placeholder title="عادت‌ها" />} />
+          <Route path="/habits" element={<Habits />} />
           <Route path="/notes" element={<Placeholder title="یادداشت‌ها" />} />
           <Route
             path="/insights"
