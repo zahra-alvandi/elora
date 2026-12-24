@@ -66,7 +66,7 @@ export default function Assistant() {
 
   return (
     <div
-      className="flex h-[calc(100dvh-7rem)] min-h-[550px] flex-col"
+      className="flex h-[calc(100dvh-7rem)] min-h-[550px] flex-col mb-14"
       dir="rtl"
     >
       {/* Header */}

@@ -116,7 +116,7 @@ export default function Calendar() {
   const isCurrentMonth = monthOffset === 0;
 
   return (
-    <div className="space-y-8 pb-10" dir="rtl">
+    <div className="space-y-8 pb-10 mb-14" dir="rtl">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="mb-3 flex items-center gap-2 text-sm text-muted-foreground">

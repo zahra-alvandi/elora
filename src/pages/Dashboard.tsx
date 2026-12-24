@@ -23,7 +23,7 @@ export default function Dashboard() {
   }).format(new Date());
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-10">
+    <div className="mx-auto max-w-[1400px] space-y-10 mb-14">
       {/* Welcome */}
       <section className="relative overflow-hidden border-b border-border pb-9 pt-3">
         <div className="relative z-10 max-w-2xl">

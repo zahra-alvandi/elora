@@ -6,6 +6,8 @@ import Tasks from "./pages/Tasks";
 import Calendar from "./pages/Calendar";
 import Assistant from "./pages/Assistant";
 import Habits from "./pages/Habits";
+import Notes from "./pages/Notes";
+import Insights from "./pages/Insights";
 
 function Placeholder({ title }: { title: string }) {
   return (
@@ -30,10 +32,10 @@ export default function App() {
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/assistant" element={<Assistant />} />
           <Route path="/habits" element={<Habits />} />
-          <Route path="/notes" element={<Placeholder title="یادداشت‌ها" />} />
+          <Route path="/notes" element={<Notes />} />
           <Route
             path="/insights"
-            element={<Placeholder title="گزارش عملکرد" />}
+            element={<Insights />}
           />
           <Route path="/settings" element={<Placeholder title="تنظیمات" />} />
           <Route path="*" element={<NotFound />} />
