@@ -3,6 +3,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import AppLayout from "./appLayouts/AppLayout";
 import Dashboard from "./pages/Dashboard";
 import Tasks from "./pages/Tasks";
+import Calendar from "./pages/Calendar";
+import Assistant from "./pages/Assistant";
 
 function Placeholder({ title }: { title: string }) {
   return (
@@ -24,11 +26,8 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/tasks" element={<Tasks />} />
-          <Route path="/calendar" element={<Placeholder title="تقویم" />} />
-          <Route
-            path="/assistant"
-            element={<Placeholder title="دستیار هوشمند" />}
-          />
+          <Route path="/calendar" element={<Calendar />} />
+          <Route path="/assistant" element={<Assistant />} />
           <Route path="/habits" element={<Placeholder title="عادت‌ها" />} />
           <Route path="/notes" element={<Placeholder title="یادداشت‌ها" />} />
           <Route
