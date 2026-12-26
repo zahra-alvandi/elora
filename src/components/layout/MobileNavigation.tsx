@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   CheckSquare,
@@ -11,7 +11,10 @@ import {
   NotebookPen,
   ChartNoAxesCombined,
   Settings2,
+  LogOut,
 } from "lucide-react";
+
+import { getCurrentUser, logout } from "../../utils/auth";
 
 const mainItems = [
   { path: "/", title: "خانه", icon: LayoutDashboard },
@@ -32,7 +35,6 @@ const tabClass = (active: boolean) =>
     active ? "font-bold text-primary" : "font-medium text-muted-foreground"
   }`;
 
-// The pill behind the icon marks the active tab
 const iconClass = (active: boolean) =>
   `flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
     active ? "bg-primary/15" : ""
@@ -41,11 +43,20 @@ const iconClass = (active: boolean) =>
 export default function MobileNavigation() {
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const user = getCurrentUser();
 
   const isMoreActive = moreItems.some(
     (item) => pathname === item.path || pathname.startsWith(`${item.path}/`),
   );
+
   const moreHighlighted = isMoreOpen || isMoreActive;
+
+  const handleLogout = () => {
+    logout();
+    setIsMoreOpen(false);
+    navigate("/login", { replace: true });
+  };
 
   useEffect(() => {
     setIsMoreOpen(false);
@@ -75,29 +86,64 @@ export default function MobileNavigation() {
       {/* More menu */}
       <section
         aria-label="بخش‌های بیشتر"
-        className={`fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-[70] mx-auto max-w-lg rounded-t-2xl border-t border-border bg-background p-2 transition-all duration-200 motion-reduce:transition-none ${
+        aria-hidden={!isMoreOpen}
+        className={`fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-[70] mx-auto max-w-lg rounded-t-2xl border-t border-border bg-background p-3 transition-all duration-200 motion-reduce:transition-none ${
           isMoreOpen
             ? "visible translate-y-0 opacity-100"
             : "invisible translate-y-4 opacity-0"
         }`}
       >
-        {moreItems.map(({ path, title, icon: Icon }) => (
-          <NavLink
-            key={path}
-            to={path}
-            onClick={() => setIsMoreOpen(false)}
-            className={({ isActive }) =>
-              `flex items-center gap-4 rounded-xl px-4 py-3.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                isActive
-                  ? "bg-primary/10 font-bold text-primary"
-                  : "font-medium text-foreground active:bg-muted"
-              }`
-            }
-          >
-            <Icon size={20} strokeWidth={1.8} />
-            {title}
-          </NavLink>
-        ))}
+        <div className="space-y-1">
+          {moreItems.map(({ path, title, icon: Icon }) => (
+            <NavLink
+              key={path}
+              to={path}
+              onClick={() => setIsMoreOpen(false)}
+              tabIndex={isMoreOpen ? 0 : -1}
+              className={({ isActive }) =>
+                `flex items-center gap-4 rounded-lg px-4 py-3.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  isActive
+                    ? "bg-primary/10 font-bold text-primary"
+                    : "font-medium text-foreground active:bg-muted"
+                }`
+              }
+            >
+              <Icon size={20} strokeWidth={1.8} />
+              {title}
+            </NavLink>
+          ))}
+        </div>
+
+        <div className="my-3 border-t border-border" />
+
+        {/* User profile */}
+        {user && (
+          <div className="flex items-center gap-3 rounded-lg bg-muted/50 p-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-base font-bold text-primary">
+              {user.name?.charAt(0) || "U"}
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-foreground">
+                {user.name}
+              </p>
+              <p className="truncate text-xs text-muted-foreground">
+                {user.email}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Logout */}
+        <button
+          type="button"
+          onClick={handleLogout}
+          tabIndex={isMoreOpen ? 0 : -1}
+          className="mt-2 flex w-full items-center gap-4 rounded-lg px-4 py-3.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
+        >
+          <LogOut size={20} strokeWidth={1.8} />
+          خروج از حساب
+        </button>
       </section>
 
       {/* Bottom bar */}

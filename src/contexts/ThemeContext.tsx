@@ -6,7 +6,7 @@ import {
   type ReactNode,
 } from "react";
 
-type Theme = "light" | "dark";
+export type Theme = "light" | "dark" | "system";
 
 interface ThemeContextType {
   theme: Theme;
@@ -20,16 +20,46 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {
     const savedTheme = localStorage.getItem("elora-theme");
 
-    return savedTheme === "dark" ? "dark" : "light";
+    if (
+      savedTheme === "light" ||
+      savedTheme === "dark" ||
+      savedTheme === "system"
+    ) {
+      return savedTheme;
+    }
+
+    return "system";
   });
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    const applyTheme = () => {
+      const resolvedTheme =
+        theme === "system" ? (mediaQuery.matches ? "dark" : "light") : theme;
+
+      document.documentElement.setAttribute("data-theme", resolvedTheme);
+    };
+
+    applyTheme();
+
+    mediaQuery.addEventListener("change", applyTheme);
     localStorage.setItem("elora-theme", theme);
+
+    return () => {
+      mediaQuery.removeEventListener("change", applyTheme);
+    };
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((current) => (current === "light" ? "dark" : "light"));
+    const currentTheme =
+      theme === "system"
+        ? window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light"
+        : theme;
+
+    setTheme(currentTheme === "light" ? "dark" : "light");
   };
 
   return (

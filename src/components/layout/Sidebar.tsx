@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   CheckSquare,
@@ -10,7 +10,9 @@ import {
   Settings,
   Leaf,
   ArrowUpLeft,
+  LogOut,
 } from "lucide-react";
+import { logout, getCurrentUser } from "../../utils/auth";
 
 const menuItems = [
   { title: "نمای کلی", path: "/", icon: LayoutDashboard },
@@ -23,10 +25,18 @@ const menuItems = [
 ];
 
 export default function Sidebar() {
+  const navigate = useNavigate();
+  const user = getCurrentUser();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login", { replace: true });
+  };
+
   return (
     <aside className="hidden lg:flex fixed right-0 top-0 z-40 h-screen w-[272px] flex-col border-l border-border/70 bg-surface px-7 py-8">
       {/* Brand */}
-      <div className="mb-16">
+      <div className="mb-12">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/30">
             <Leaf size={19} strokeWidth={1.4} className="text-primary" />
@@ -100,14 +110,14 @@ export default function Sidebar() {
 
       {/* Bottom */}
       <div className="mt-auto">
-        <div className="mb-5 h-px bg-border" />
+        <div className="mb-4 h-px bg-border" />
 
         <NavLink
           to="/settings"
           className={({ isActive }) =>
-            `flex items-center gap-3.5 px-3.5 py-3 text-[13px] transition-colors ${
+            `flex items-center gap-3.5 rounded-lg px-3.5 py-3 text-[13px] transition-colors ${
               isActive
-                ? "text-primary"
+                ? "bg-primary/10 text-primary"
                 : "text-muted hover:bg-background hover:text-text"
             }`
           }
@@ -116,9 +126,31 @@ export default function Sidebar() {
           تنظیمات
         </NavLink>
 
-        <div className="mt-7 border-t border-border/60 pt-5">
-          <p className="text-[10px] text-muted">Make space for what matters.</p>
-          <div className="mt-2 flex items-center justify-between">
+        <div className="mt-3 flex items-center gap-3 rounded-lg bg-background p-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+            {user?.name?.charAt(0) || "U"}
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-medium text-text">
+              {user?.name || "کاربر ELORA"}
+            </p>
+            <p className="truncate text-[10px] text-muted" dir="ltr">
+              {user?.email || ""}
+            </p>
+          </div>
+        </div>
+
+        <button
+          onClick={handleLogout}
+          className="mt-2 flex w-full items-center gap-3.5 rounded-lg px-3.5 py-3 text-[13px] text-muted transition-colors hover:bg-red-500/10 hover:text-red-500"
+        >
+          <LogOut size={18} strokeWidth={1.5} />
+          خروج از حساب
+        </button>
+
+        <div className="mt-5 border-t border-border/60 pt-4">
+          <div className="flex items-center justify-between">
             <span className="text-[9px] tracking-widest text-muted/70">
               ELORA © 2026
             </span>
