@@ -8,11 +8,11 @@ import {
   Moon,
   Sun,
   Monitor,
-  ChevronLeft,
   Save,
   RotateCcw,
 } from "lucide-react";
 import { useTheme } from "../contexts/ThemeContext";
+import { getCurrentUser } from "../utils/auth";
 
 type SettingsData = {
   name: string;
@@ -66,11 +66,13 @@ function SettingSection({
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-background text-primary">
           <Icon size={19} strokeWidth={1.7} />
         </div>
+
         <div>
           <h2 className="font-semibold text-text">{title}</h2>
           <p className="mt-1 text-sm text-muted">{description}</p>
         </div>
       </div>
+
       <div className="divide-y divide-border px-5 sm:px-6">{children}</div>
     </section>
   );
@@ -104,18 +106,30 @@ function Toggle({
 export default function Settings() {
   const { theme, setTheme } = useTheme();
 
+  const [savedMessage, setSavedMessage] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
   const [settings, setSettings] = useState<SettingsData>(() => {
+    const user = getCurrentUser();
+
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      return saved
-        ? { ...defaultSettings, ...JSON.parse(saved) }
-        : defaultSettings;
+      const preferences = saved ? JSON.parse(saved) : {};
+
+      return {
+        ...defaultSettings,
+        ...preferences,
+        name: user?.name ?? "",
+        email: user?.email ?? "",
+      };
     } catch {
-      return defaultSettings;
+      return {
+        ...defaultSettings,
+        name: user?.name ?? "",
+        email: user?.email ?? "",
+      };
     }
   });
-
-  const [savedMessage, setSavedMessage] = useState(false);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
@@ -127,18 +141,66 @@ export default function Settings() {
   ) => {
     setSettings((prev) => ({ ...prev, [key]: value }));
     setSavedMessage(false);
+    setErrorMessage("");
   };
 
   const saveSettings = () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    setErrorMessage("");
+
+    const user = getCurrentUser();
+
+    if (!user) {
+      setErrorMessage("اطلاعات حساب کاربری پیدا نشد.");
+      return;
+    }
+
+    if (!settings.name.trim()) {
+      setErrorMessage("نام و نام خانوادگی نمی‌تواند خالی باشد.");
+      return;
+    }
+
+    const normalizedEmail = settings.email.trim().toLowerCase();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setErrorMessage("لطفاً یک ایمیل معتبر وارد کن.");
+      return;
+    }
+
+    const updatedUser = {
+      ...user,
+      name: settings.name.trim(),
+      email: normalizedEmail,
+    };
+
+    const updatedSettings = {
+      ...settings,
+      name: updatedUser.name,
+      email: updatedUser.email,
+    };
+
+    localStorage.setItem("elora-user", JSON.stringify(updatedUser));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedSettings));
+
+    setSettings(updatedSettings);
+
+    window.dispatchEvent(new Event("elora-user-updated"));
+
     setSavedMessage(true);
     window.setTimeout(() => setSavedMessage(false), 2500);
   };
 
   const resetSettings = () => {
-    setSettings(defaultSettings);
+    const user = getCurrentUser();
+
+    setSettings({
+      ...defaultSettings,
+      name: user?.name ?? "",
+      email: user?.email ?? "",
+    });
+
     setTheme("system");
     setSavedMessage(false);
+    setErrorMessage("");
   };
 
   const inputClass =
@@ -151,9 +213,11 @@ export default function Settings() {
           <p className="mb-2 text-xs font-medium tracking-widest text-primary">
             PREFERENCES
           </p>
+
           <h1 className="text-2xl font-semibold text-text sm:text-3xl">
             تنظیمات
           </h1>
+
           <p className="mt-2 text-sm text-muted">
             فضای ELORA رو مطابق سلیقه خودت تنظیم کن.
           </p>
@@ -167,6 +231,7 @@ export default function Settings() {
             <RotateCcw size={15} />
             بازنشانی
           </button>
+
           <button
             onClick={saveSettings}
             className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
@@ -180,6 +245,12 @@ export default function Settings() {
       {savedMessage && (
         <div className="rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary">
           تغییرات با موفقیت ذخیره شدند.
+        </div>
+      )}
+
+      {errorMessage && (
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          {errorMessage}
         </div>
       )}
 
@@ -213,6 +284,7 @@ export default function Settings() {
                 className={inputClass}
               />
             </label>
+
             <label className="text-sm font-medium text-text">
               آدرس ایمیل
               <input
@@ -235,6 +307,7 @@ export default function Settings() {
         >
           <div className="py-5">
             <p className="mb-4 text-sm font-medium text-text">پوسته برنامه</p>
+
             <div className="grid grid-cols-3 gap-3">
               {[
                 { value: "light", label: "روشن", icon: Sun },
@@ -256,6 +329,7 @@ export default function Settings() {
                   >
                     <Icon size={21} />
                     <span className="text-sm">{item.label}</span>
+
                     {active && (
                       <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                     )}
@@ -297,6 +371,7 @@ export default function Settings() {
                 <p className="text-sm font-medium text-text">{item.title}</p>
                 <p className="mt-1 text-xs text-muted">{item.description}</p>
               </div>
+
               <Toggle
                 checked={settings[item.key]}
                 onChange={(value) => update(item.key, value)}
@@ -316,9 +391,11 @@ export default function Settings() {
               <label className="text-sm font-medium text-text">
                 لحن پاسخ‌گویی
               </label>
+
               <p className="mt-1 text-xs text-muted">
                 دستیار با چه لحنی باهات صحبت کنه؟
               </p>
+
               <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {[
                   { value: "friendly", label: "دوستانه" },
@@ -349,6 +426,7 @@ export default function Settings() {
               <label className="text-sm font-medium text-text">
                 زبان پاسخ‌گویی
               </label>
+
               <select
                 value={settings.assistantLanguage}
                 onChange={(e) =>
@@ -375,10 +453,12 @@ export default function Settings() {
           <div className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-medium text-text">اطلاعات ذخیره‌شده</p>
+
               <p className="mt-1 text-xs text-muted">
                 اطلاعات فعلی برنامه روی همین دستگاه ذخیره می‌شوند.
               </p>
             </div>
+
             <span className="w-fit rounded-md bg-primary/10 px-3 py-1.5 text-xs text-primary">
               Local storage
             </span>
