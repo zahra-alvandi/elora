@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   Eye,
@@ -8,19 +8,43 @@ import {
   Mail,
   Sparkles,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { getCurrentUser } from "../utils/auth";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setError("");
 
-    localStorage.setItem("elora-authenticated", "true");
+    const user = getCurrentUser();
+
+    if (!user) {
+      setError("حساب کاربری‌ای پیدا نشد. ابتدا ثبت‌نام کن.");
+      return;
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const savedEmail = user.email.trim().toLowerCase();
+
+    if (normalizedEmail !== savedEmail || password !== user.password) {
+      setError("ایمیل یا رمز عبور اشتباه است.");
+      return;
+    }
+
+    if (rememberMe) {
+      localStorage.setItem("elora-authenticated", "true");
+      sessionStorage.removeItem("elora-authenticated");
+    } else {
+      sessionStorage.setItem("elora-authenticated", "true");
+      localStorage.removeItem("elora-authenticated");
+    }
+
     navigate("/");
   };
 
@@ -33,7 +57,6 @@ export default function Login() {
       <div className="pointer-events-none absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-primary/10 blur-3xl" />
 
       <div className="relative grid w-full max-w-5xl overflow-hidden rounded-lg border border-border bg-surface shadow-sm lg:grid-cols-2">
-        {/* Form */}
         <div className="flex flex-col justify-center px-6 py-10 sm:px-12 sm:py-14">
           <Link
             to="/"
@@ -64,11 +87,13 @@ export default function Login() {
               <label className="mb-2 block text-sm font-medium text-text">
                 ایمیل
               </label>
+
               <div className="relative">
                 <Mail
                   size={17}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted"
                 />
+
                 <input
                   type="email"
                   required
@@ -86,11 +111,13 @@ export default function Login() {
               <label className="mb-2 block text-sm font-medium text-text">
                 رمز عبور
               </label>
+
               <div className="relative">
                 <LockKeyhole
                   size={17}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted"
                 />
+
                 <input
                   type={showPassword ? "text" : "password"}
                   required
@@ -100,6 +127,7 @@ export default function Login() {
                   placeholder="رمز عبورت رو وارد کن"
                   className="w-full rounded-lg border border-border bg-background py-3.5 pl-11 pr-11 text-sm text-text outline-none transition placeholder:text-muted/60 focus:border-primary"
                 />
+
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
@@ -110,6 +138,15 @@ export default function Login() {
                 </button>
               </div>
             </div>
+
+            {error && (
+              <p
+                role="alert"
+                className="rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+              >
+                {error}
+              </p>
+            )}
 
             <div className="flex items-center justify-between gap-3 text-sm">
               <label className="flex cursor-pointer items-center gap-2 text-muted">
@@ -150,7 +187,6 @@ export default function Login() {
           </p>
         </div>
 
-        {/* Editorial Panel */}
         <div className="relative hidden min-h-[620px] flex-col justify-between overflow-hidden bg-[#89977c] p-12 text-white lg:flex">
           <div className="absolute -left-24 top-20 h-80 w-80 rounded-full border border-white/15" />
           <div className="absolute -left-12 top-32 h-56 w-56 rounded-full border border-white/15" />
