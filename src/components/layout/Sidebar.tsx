@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -26,15 +27,33 @@ const menuItems = [
 
 export default function Sidebar() {
   const navigate = useNavigate();
-  const user = getCurrentUser();
+  const [user, setUser] = useState(getCurrentUser);
+
+  useEffect(() => {
+    const updateUser = () => {
+      setUser(getCurrentUser());
+    };
+
+    updateUser();
+
+    window.addEventListener("elora-user-updated", updateUser);
+    window.addEventListener("storage", updateUser);
+
+    return () => {
+      window.removeEventListener("elora-user-updated", updateUser);
+      window.removeEventListener("storage", updateUser);
+    };
+  }, []);
 
   const handleLogout = () => {
     logout();
     navigate("/login", { replace: true });
   };
 
+  const userInitial = user?.name?.trim().charAt(0) || "U";
+
   return (
-    <aside className="hidden lg:flex fixed right-0 top-0 z-40 h-screen w-[272px] flex-col border-l border-border/70 bg-surface px-7 py-8">
+    <aside className="fixed right-0 top-0 z-40 hidden h-screen w-[272px] flex-col border-l border-border/70 bg-surface px-7 py-8 lg:flex">
       {/* Brand */}
       <div className="mb-12">
         <div className="flex items-center gap-3">
@@ -76,15 +95,15 @@ export default function Sidebar() {
             className={({ isActive }) =>
               `group relative flex items-center gap-3.5 px-3.5 py-3 text-[13px] transition-all duration-200 ${
                 isActive
-                  ? "bg-primary/10 font-semibold text-text rounded-lg"
-                  : "text-muted hover:bg-background hover:rounded-lg hover:text-text"
+                  ? "rounded-lg bg-primary/10 font-semibold text-text"
+                  : "text-muted hover:rounded-lg hover:bg-background hover:text-text"
               }`
             }
           >
             {({ isActive }) => (
               <>
                 {isActive && (
-                  <span className="absolute right-0 top-2 bottom-2 w-[2px] bg-primary" />
+                  <span className="absolute bottom-2 right-0 top-2 w-[2px] bg-primary" />
                 )}
 
                 <Icon
@@ -126,21 +145,24 @@ export default function Sidebar() {
           تنظیمات
         </NavLink>
 
+        {/* User Profile */}
         <div className="mt-3 flex items-center gap-3 rounded-lg bg-background p-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-            {user?.name?.charAt(0) || "U"}
+            {userInitial}
           </div>
 
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-medium text-text">
               {user?.name || "کاربر ELORA"}
             </p>
+
             <p className="truncate text-[10px] text-muted" dir="ltr">
               {user?.email || ""}
             </p>
           </div>
         </div>
 
+        {/* Logout */}
         <button
           onClick={handleLogout}
           className="mt-2 flex w-full items-center gap-3.5 rounded-lg px-3.5 py-3 text-[13px] text-muted transition-colors hover:bg-red-500/10 hover:text-red-500"
