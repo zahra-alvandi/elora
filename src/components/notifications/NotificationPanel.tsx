@@ -10,16 +10,15 @@ import {
   X,
 } from "lucide-react";
 
-type NotificationType = "task" | "habit" | "system";
-
-type Notification = {
-  id: string;
-  title: string;
-  description: string;
-  time: string;
-  type: NotificationType;
-  read: boolean;
-};
+import {
+  getNotifications,
+  markNotificationAsRead,
+  markAllNotificationsAsRead,
+  removeNotification,
+  clearNotifications,
+  type Notification,
+  type NotificationType,
+} from "../../utils/notificationService";
 
 type NotificationSettings = {
   taskReminders: boolean;
@@ -28,54 +27,12 @@ type NotificationSettings = {
 };
 
 const STORAGE_KEY = "elora-settings";
-const NOTIFICATIONS_STORAGE_KEY = "elora-notifications";
 
-const defaultNotificationSettings: NotificationSettings = {
+const defaultSettings: NotificationSettings = {
   taskReminders: true,
   habitReminders: true,
   dailySummary: false,
 };
-
-const initialNotifications: Notification[] = [
-  {
-    id: "1",
-    title: "یادآوری وظیفه",
-    description: "زمان انجام وظیفه برنامه‌ریزی برای هفته آینده رسیده.",
-    time: "۱۰ دقیقه پیش",
-    type: "task",
-    read: false,
-  },
-  {
-    id: "2",
-    title: "زمان عادت روزانه",
-    description: "فراموش نکن برای مطالعه امروزت وقت بذاری.",
-    time: "۱ ساعت پیش",
-    type: "habit",
-    read: false,
-  },
-  {
-    id: "3",
-    title: "گزارش روزانه آماده است",
-    description: "می‌تونی عملکرد امروزت رو در بخش گزارش‌ها ببینی.",
-    time: "دیروز",
-    type: "system",
-    read: true,
-  },
-];
-
-function getSavedNotifications(): Notification[] {
-  try {
-    const saved = localStorage.getItem(NOTIFICATIONS_STORAGE_KEY);
-
-    if (!saved) return initialNotifications;
-
-    const parsed = JSON.parse(saved);
-
-    return Array.isArray(parsed) ? parsed : initialNotifications;
-  } catch {
-    return initialNotifications;
-  }
-}
 
 const filters = [
   { value: "all", label: "همه" },
@@ -89,11 +46,11 @@ function getNotificationSettings(): NotificationSettings {
     const parsed = saved ? JSON.parse(saved) : {};
 
     return {
-      ...defaultNotificationSettings,
+      ...defaultSettings,
       ...parsed,
     };
   } catch {
-    return defaultNotificationSettings;
+    return defaultSettings;
   }
 }
 
@@ -102,46 +59,43 @@ export default function NotificationPanel({
 }: {
   onClose: () => void;
 }) {
-  const [notifications, setNotifications] = useState<Notification[]>(
-    getSavedNotifications,
-  );
+  const [notifications, setNotifications] =
+    useState<Notification[]>(getNotifications);
 
   const [filter, setFilter] =
     useState<(typeof filters)[number]["value"]>("all");
 
-  const [notificationSettings, setNotificationSettings] = useState(
+  const [settings, setSettings] = useState<NotificationSettings>(
     getNotificationSettings,
   );
 
   useEffect(() => {
-    const updateSettings = () => {
-      setNotificationSettings(getNotificationSettings());
+    const updateNotifications = () => {
+      setNotifications(getNotifications());
     };
 
+    const updateSettings = () => {
+      setSettings(getNotificationSettings());
+    };
+
+    window.addEventListener("elora-notifications-updated", updateNotifications);
+    window.addEventListener("storage", updateNotifications);
     window.addEventListener("storage", updateSettings);
 
     return () => {
+      window.removeEventListener(
+        "elora-notifications-updated",
+        updateNotifications,
+      );
+      window.removeEventListener("storage", updateNotifications);
       window.removeEventListener("storage", updateSettings);
     };
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem(
-      NOTIFICATIONS_STORAGE_KEY,
-      JSON.stringify(notifications),
-    );
-  }, [notifications]);
-
   const enabledNotifications = notifications.filter((notification) => {
-    if (notification.type === "task") {
-      return notificationSettings.taskReminders;
-    }
-
-    if (notification.type === "habit") {
-      return notificationSettings.habitReminders;
-    }
-
-    return notificationSettings.dailySummary;
+    if (notification.type === "task") return settings.taskReminders;
+    if (notification.type === "habit") return settings.habitReminders;
+    return settings.dailySummary;
   });
 
   const unreadCount = enabledNotifications.filter(
@@ -165,31 +119,20 @@ export default function NotificationPanel({
     }
   };
 
-  const markAsRead = (id: string) => {
-    setNotifications((prev) =>
-      prev.map((notification) =>
-        notification.id === id ? { ...notification, read: true } : notification,
-      ),
-    );
+  const handleMarkAsRead = (id: string) => {
+    markNotificationAsRead(id);
   };
 
-  const markAllAsRead = () => {
-    setNotifications((prev) =>
-      prev.map((notification) => ({
-        ...notification,
-        read: true,
-      })),
-    );
+  const handleMarkAllAsRead = () => {
+    markAllNotificationsAsRead();
   };
 
-  const deleteNotification = (id: string) => {
-    setNotifications((prev) =>
-      prev.filter((notification) => notification.id !== id),
-    );
+  const handleDelete = (id: string) => {
+    removeNotification(id);
   };
 
-  const clearAll = () => {
-    setNotifications([]);
+  const handleClearAll = () => {
+    clearNotifications();
   };
 
   return (
@@ -244,7 +187,7 @@ export default function NotificationPanel({
 
         {unreadCount > 0 && (
           <button
-            onClick={markAllAsRead}
+            onClick={handleMarkAllAsRead}
             className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[9px] text-primary hover:opacity-70"
           >
             <CheckCheck size={12} />
@@ -293,7 +236,7 @@ export default function NotificationPanel({
                     <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
                       {!notification.read && (
                         <button
-                          onClick={() => markAsRead(notification.id)}
+                          onClick={() => handleMarkAsRead(notification.id)}
                           title="علامت‌گذاری به‌عنوان خوانده‌شده"
                           className="rounded-md p-1.5 text-muted hover:bg-primary/10 hover:text-primary"
                         >
@@ -302,7 +245,7 @@ export default function NotificationPanel({
                       )}
 
                       <button
-                        onClick={() => deleteNotification(notification.id)}
+                        onClick={() => handleDelete(notification.id)}
                         title="حذف اعلان"
                         className="rounded-md p-1.5 text-muted hover:bg-red-500/10 hover:text-red-500"
                       >
@@ -322,7 +265,7 @@ export default function NotificationPanel({
 
             <p className="mt-4 text-sm font-medium text-text">
               {enabledNotifications.length === 0
-                ? "همه اعلان‌ها غیرفعال هستند"
+                ? "اعلانی برای نمایش وجود نداره"
                 : filter === "unread"
                   ? "اعلان خوانده‌نشده‌ای نداری"
                   : filter === "read"
@@ -331,7 +274,7 @@ export default function NotificationPanel({
             </p>
 
             <p className="mt-1 text-xs text-muted">
-              تنظیمات اعلان‌ها رو از بخش تنظیمات مدیریت کن.
+              اعلان‌های جدید اینجا نمایش داده می‌شن.
             </p>
           </div>
         )}
@@ -345,7 +288,7 @@ export default function NotificationPanel({
           </span>
 
           <button
-            onClick={clearAll}
+            onClick={handleClearAll}
             className="flex items-center gap-1.5 text-[11px] text-muted transition hover:text-red-500"
           >
             <Trash2 size={13} />
