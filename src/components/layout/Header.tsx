@@ -3,12 +3,14 @@ import { Bell, Search, Sun, Moon, ChevronDown } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "../../contexts/ThemeContext";
 import { getCurrentUser } from "../../utils/auth";
+import NotificationPanel from "../notifications/NotificationPanel";
 
 export default function Header() {
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const [user, setUser] = useState(getCurrentUser);
+  const [showNotifications, setShowNotifications] = useState(false);
 
   const today = new Intl.DateTimeFormat("fa-IR", {
     weekday: "long",
@@ -32,10 +34,26 @@ export default function Header() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!showNotifications) return;
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setShowNotifications(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [showNotifications]);
+
   const userInitial = user?.name?.trim().charAt(0) || "U";
 
   return (
-    <header className="flex min-h-20 items-center justify-between border-b border-border bg-surface px-5 py-4 md:px-8">
+    <header className="relative z-30 flex min-h-20 items-center justify-between border-b border-border bg-surface px-5 py-4 md:px-8">
       {/* Page Context */}
       <div>
         <p className="mb-1 text-[10px] tracking-wider text-muted">
@@ -78,14 +96,34 @@ export default function Header() {
         </button>
 
         {/* Notifications */}
-        <button
-          aria-label="اعلان‌ها"
-          onClick={() => navigate("/settings")}
-          className="relative flex h-10 w-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-background hover:text-primary"
-        >
-          <Bell size={18} strokeWidth={1.7} />
-          <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-primary ring-2 ring-surface" />
-        </button>
+        <div className="relative">
+          <button
+            aria-label="اعلان‌ها"
+            aria-expanded={showNotifications}
+            onClick={() => setShowNotifications((prev) => !prev)}
+            className="relative flex h-10 w-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-background hover:text-primary"
+          >
+            <Bell size={18} strokeWidth={1.7} />
+
+            <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-primary ring-2 ring-surface" />
+          </button>
+
+          {showNotifications && (
+            <>
+              <button
+                aria-label="بستن اعلان‌ها"
+                onClick={() => setShowNotifications(false)}
+                className="fixed inset-0 z-40 cursor-default"
+              />
+
+              <div className="absolute left-0 top-full z-50 mt-3 w-[min(360px,calc(100vw-32px))]">
+                <NotificationPanel
+                  onClose={() => setShowNotifications(false)}
+                />
+              </div>
+            </>
+          )}
+        </div>
 
         <span className="mx-1 hidden h-7 w-px bg-border sm:block" />
 
